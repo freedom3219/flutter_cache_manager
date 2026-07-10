@@ -185,13 +185,10 @@ class CacheStore {
     }
     final file = await fileSystem.createFile(cacheObject.relativePath);
 
-    if (file.existsSync()) {
-      try {
-        await file.delete();
-        // ignore: unused_catch_clause
-      } on PathNotFoundException catch (e) {
-        // File has already been deleted. Do nothing #184
-      }
+    try {
+      await file.delete();
+    } on FileSystemException {
+      if (await file.exists()) rethrow;
     }
   }
 
